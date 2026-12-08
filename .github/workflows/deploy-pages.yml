@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends asciidoctor
           mkdir -p public
-          asciidoctor -o public/index.html README.adoc
+          asciidoctor --failure-level=ERROR -a idprefix= -a idseparator=- -o public/index.html README.adoc
           test -s public/index.html
           test -f coq-logo.svg
           cp coq-logo.svg public/
