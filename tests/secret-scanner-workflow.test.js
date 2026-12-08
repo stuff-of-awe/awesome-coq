@@ -6,10 +6,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Use the reviewed pin from the pre-port Python test so that the fixture does
-// not inherit the existing pin mismatch in the repository's live workflow.
-const reviewed = "hyperpolymath/standards/.github/workflows/" +
-    "secret-scanner-reusable.yml@571cc734cd69fb846032ec77a662aa8ee4fc32cd";
+const reviewed = "metadatastician/standards/.github/workflows/" +
+    "secret-scanner-reusable.yml@b8f60511e76c9015d86990317162dce653c92fe1";
 
 const validWorkflow = `on:
   pull_request:
@@ -23,7 +21,7 @@ jobs:
 `;
 
 function runScanner(yaml) {
-    const root = mkdtempSync(join(tmpdir(), "coq-scanner-test-"));
+    const root = mkdtempSync(join(import.meta.dir, "coq-scanner-test-"));
     try {
         const script = join(root, "tests", "secret-scanner-workflow.js");
         const workflows = join(root, ".github", "workflows");
@@ -73,7 +71,6 @@ function expectChecks({ stdout, stderr, status }, failures) {
 
 test.each([
     ["empty", ""],
-    ["explicit null", " null"],
     ["empty map", " {}"],
 ])("accepts a pull_request trigger with an %s value", (_name, value) => {
     expectChecks(runScanner(validWorkflow.replace("pull_request:", `pull_request:${value}`)), []);
@@ -89,6 +86,7 @@ test.each([
     ["local steps", "  scan:", "  scan:\n    steps: []", reusable],
     ["a runner override", "  scan:", "  scan:\n    runs-on: ubuntu-latest", reusable],
     ["a missing PR trigger", "  pull_request:\n", "", pullRequests],
+    ["an explicit null PR trigger", "pull_request:", "pull_request: null", pullRequests],
     ["a PR branch filter", "pull_request:", "pull_request: { branches: [main] }", pullRequests],
     ["a false PR value", "pull_request:", "pull_request: false", pullRequests],
     ["a false job condition", "  scan:", "  scan:\n    if: false", pullRequests],
